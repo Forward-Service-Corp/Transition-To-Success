@@ -128,7 +128,6 @@ export const authOptions: NextAuthOptions = {
         token.user = user;
         token.accountType = account.type;
 
-        // Fetch user data from database
         try {
           const { db } = await connectToDatabase();
           let dbUser = null;

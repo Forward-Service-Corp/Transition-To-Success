@@ -1,23 +1,69 @@
-import { Fragment } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
+import { signOut } from "next-auth/react";
 
-export default function AutoLogoutWarning({
-  isOpen,
-  timeRemaining,
-  onExtendSession,
-  onLogout,
-}) {
-  const handleExtendSession = () => {
-    onExtendSession();
-  };
+export default function AutoLogoutWarning() {
+  const [showModal, setShowModal] = useState(false);
+  const [timeRemaining, setTimeRemaining] = useState(60);
 
-  const handleLogout = () => {
-    onLogout();
-  };
+  const warningTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const logoutTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const startTimers = useCallback(() => {
+    clearTimeout(warningTimeoutRef.current ?? undefined);
+    clearTimeout(logoutTimeoutRef.current ?? undefined);
+    clearInterval(countdownRef.current ?? undefined);
+
+    logoutTimeoutRef.current = setTimeout(
+      () => {
+        signOut();
+      },
+      10 * 60 * 1000,
+    );
+
+    warningTimeoutRef.current = setTimeout(
+      () => {
+        setShowModal(true);
+
+        countdownRef.current = setInterval(() => {
+          setTimeRemaining((prev) => {
+            if (prev <= 1) {
+              clearInterval(countdownRef.current ?? undefined);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+      },
+      9 * 60 * 1000,
+    );
+  }, []);
+
+  const handleActivity = useCallback(() => {
+    setShowModal(false);
+    setTimeRemaining(60);
+
+    startTimers();
+  }, [startTimers]);
+
+  useEffect(() => {
+    startTimers();
+
+    window.addEventListener("click", handleActivity);
+    window.addEventListener("keydown", handleActivity);
+    window.addEventListener("touchstart", handleActivity);
+
+    return () => {
+      window.removeEventListener("click", handleActivity);
+      window.removeEventListener("keydown", handleActivity);
+      window.removeEventListener("touchstart", handleActivity);
+    };
+  }, [handleActivity, startTimers]);
 
   return (
-    <Transition appear show={false} as={Fragment}>
+    <Transition appear show={showModal} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={() => {}}>
         <Transition.Child
           as={Fragment}
@@ -75,14 +121,14 @@ export default function AutoLogoutWarning({
                   <button
                     type="button"
                     className="inline-flex justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
-                    onClick={handleLogout}
+                    onClick={() => signOut()}
                   >
                     Log Out Now
                   </button>
                   <button
                     type="button"
                     className="inline-flex justify-center rounded-md border border-transparent bg-orange-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
-                    onClick={handleExtendSession}
+                    onClick={() => setShowModal(false)}
                   >
                     Stay Logged In
                   </button>

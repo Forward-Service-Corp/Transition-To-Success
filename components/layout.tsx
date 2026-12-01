@@ -15,6 +15,7 @@ import { Disclosure, DisclosureButton } from "@headlessui/react";
 import { UserCircle } from "phosphor-react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import type { UserResponse } from "../types/user";
+import AutoLogoutWarning from "./AutoLogoutWarning";
 
 const navigation = [
   { name: "Dashboard", view: "", current: true },
@@ -122,12 +123,7 @@ export default function Layout({
           label={simpleModalLabel}
         />
       ) : null}
-      {/* <AutoLogoutWarning 
-                isOpen={showWarning}
-                timeRemaining={timeRemaining}
-                onExtendSession={extendSession}
-                onLogout={handleLogout}
-            /> */}
+      {user?.level === "client" && <AutoLogoutWarning />}
       <div
         className={`fixed w-full h-full bg-gray-600 bg-opacity-50 flex align-middle justify-center ${loadingState ? "visible" : "hidden"}`}
       >
