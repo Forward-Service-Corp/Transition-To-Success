@@ -223,7 +223,9 @@ export default function ServiceEditModal({
                       <input
                         className={
                           "w-full text-xs border-gray-300 rounded dark:bg-black dark:text-white dark:border-0" +
-                          (formData.name == "" ? " border-red-600" : "")
+                          (formData.name == ""
+                            ? " border-red-600 border-4 rounded-md"
+                            : "")
                         }
                         type="text"
                         name="name"
@@ -240,7 +242,7 @@ export default function ServiceEditModal({
                         className={
                           "w-full text-xs border-gray-300 rounded dark:bg-black dark:text-white dark:border-0" +
                           (formData.domains.length == 0
-                            ? " border-red-600"
+                            ? " border-red-600 border-4 rounded-md"
                             : "")
                         }
                         name="domains"
@@ -267,8 +269,8 @@ export default function ServiceEditModal({
                       <Select
                         className={
                           "w-full text-xs border-gray-300 rounded dark:bg-black dark:text-white dark:border-0" +
-                          (formData.domains.length == 0
-                            ? " border-red-600"
+                          (formData.counties.length == 0
+                            ? " border-red-600 border-4 rounded-md"
                             : "")
                         }
                         name="counties"
@@ -355,7 +357,12 @@ export default function ServiceEditModal({
                                 City:<span className="text-red-600">*</span>
                               </label>
                               <input
-                                className="w-full text-xs border-gray-300 rounded dark:bg-black dark:text-white dark:border-0"
+                                className={
+                                  "w-full text-xs border-gray-300 rounded dark:bg-black dark:text-white dark:border-0" +
+                                  (loc.address.city == ""
+                                    ? " border-red-600 border-4 rounded-md"
+                                    : "")
+                                }
                                 type="text"
                                 name="city"
                                 value={loc.address.city}
