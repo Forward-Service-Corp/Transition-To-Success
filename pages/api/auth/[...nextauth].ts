@@ -21,9 +21,7 @@ export const authOptions: NextAuthOptions = {
   adapter: MongoDBAdapter(clientPromise),
   session: {
     strategy: "jwt", // Use JWT for all sessions to support credentials provider
-    maxAge:
-      (parseInt(process.env.SESSION_AUTO_LOGOUT_LENGTH_IN_MINUTES || "") ||
-        30) * 60, // Default 30 minutes
+    maxAge: 30 * 24 * 60 * 60 * 1000, // Default 30 days
     updateAge: 24 * 60 * 60, // Update session every 24 hours
   },
   providers: [
